@@ -41,7 +41,6 @@ Sapien combina recuperación léxica y semántica para encontrar los pasajes má
 ## 🔗 Enlaces
 
 - **Sitio web:** [sapien-ia.github.io](https://sapien-ia.github.io)
-- **Repositorio:** [github.com/sapien-ia](https://github.com/sapien-ia)
 
 ---
 
