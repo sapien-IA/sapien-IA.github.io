@@ -3,20 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sapien - Descarga</title>
-  <meta name="description" content="Descarga Sapien, IA local para trabajar con tus documentos.">
+  <title>Sapien — IA local para tus documentos</title>
+  <meta name="description" content="Sapien es una IA local para Windows: busca en tus documentos, responde con fuentes citadas y funciona sin enviar tus archivos a internet.">
+  <meta name="theme-color" id="themeColor" content="#ffffff">
+  <link rel="canonical" href="https://sapien-ia.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:site_name" content="Sapien">
+  <meta property="og:title" content="Sapien — Tu contexto. Tu equipo. Tu IA.">
+  <meta property="og:description" content="IA local para Windows: respuestas con fuentes citadas, búsqueda híbrida MiniLM + BM25 y arquitectura 100 % offline.">
+  <meta property="og:url" content="https://sapien-ia.github.io/">
+  <meta property="og:image" content="https://sapien-ia.github.io/captura-sapien.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script>
+    try {
+      if (localStorage.getItem("sapien-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (_) {}
+  </script>
+  <!-- SAPIEN_RELEASE_START -->
+  <script>window.SAPIEN_RELEASE = {"version": "1.0.0", "tag": "v1.0.0", "file": "Sapien.exe", "size": 79455709, "size_label": "79 MB", "sha256": "b2a7a20ec02e0d9ed68cb7cb96662544dc4e0a113a67a16f556c9d20ca041757", "built_at": "2026-12-19", "repo": "sapien-IA/sapien-IA.github.io", "download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe", "release_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest"};</script>
+  <!-- SAPIEN_RELEASE_END -->
+  <script src="landing.js?v=1" defer></script>
 </head>
 <body>
   <main class="shell">
-    <nav class="nav" aria-label="Principal">
+    <header class="nav" aria-label="Principal">
       <a class="brand" href="#" aria-label="Inicio de Sapien">
-        <img src="logo.png" alt="">
+        <img class="brand-logo" src="logo.png" alt="">
         <span>sapien</span>
       </a>
-      <a class="nav-link" href="#descargar">Descargar</a>
-    </nav>
+      <nav class="nav-links" aria-label="Secciones">
+        <a class="nav-link" href="#arquitectura">Arquitectura</a>
+        <a class="nav-link" href="#requisitos">Requisitos</a>
+        <a class="nav-link" href="#preguntas">Preguntas</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="theme-toggle" role="group" aria-label="Modo de color">
+          <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="true">Día</button>
+          <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false">Noche</button>
+        </div>
+        <a class="nav-cta" href="#descargar">Descargar</a>
+      </div>
+    </header>
 
     <section class="hero">
       <div class="copy">
@@ -27,47 +59,43 @@
           y funciona sin enviar tus archivos a servicios externos.
         </p>
         <div class="actions" id="descargar">
-          <a class="download" href="downloads/Sapien.exe" download>
+          <a class="download" id="downloadLink" data-release-link href="https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe" download>
             Descargar Sapien
-            <span>Windows · 10 MB</span>
+            <span>Windows · <span id="downloadSize">79 MB</span> · <span id="downloadVersion">v1.0.0</span></span>
           </a>
-          <span class="status"><i></i> Instalación local</span>
+          <span class="status"><i></i> Requiere la carpeta local de Sapien</span>
         </div>
+        <p class="release-line">
+          Última versión: <strong id="releaseVersion">v1.0.0</strong> ·
+          <span id="releaseDate">19/12/2026</span> ·
+          <a id="releaseLink" href="https://github.com/sapien-IA/sapien-IA.github.io/releases/latest" target="_blank" rel="noopener">Notas de versión</a>
+        </p>
       </div>
 
-      <div class="preview" aria-label="Vista previa de Sapien">
-        <div class="preview-bar">
-          <div class="preview-brand">
-            <img src="logo.png" alt="">
-            <strong>sapien</strong>
-          </div>
-          <span>Sapien listo</span>
-        </div>
-        <div class="preview-body">
-          <aside>
-            <span class="new-chat">+ Nuevo chat</span>
-            <strong>MODELOS LOCALES</strong>
-            <p><i></i> Portero</p>
-            <p><i></i> Redactor</p>
-            <p><i></i> Embeddings</p>
-          </aside>
-          <section>
-            <div class="bubble user">¿Qué propone el documento?</div>
-            <div class="bubble assistant">
-              Propone organizar la formación artística mediante investigación, práctica situada
-              y construcción colectiva.
-            </div>
-            <div class="sources">Fuentes locales · 1 documento</div>
-          </section>
-        </div>
-      </div>
+      <figure class="preview">
+        <img
+          class="preview-light"
+          src="captura-sapien.png?v=4"
+          width="1500"
+          height="950"
+          alt="Captura real de Sapien: una pregunta sobre los criterios de evaluación respondida con fuentes citadas de un documento local."
+          fetchpriority="high"
+        >
+        <img
+          class="preview-dark"
+          src="captura-sapien-oscuro.png?v=1"
+          width="1500"
+          height="950"
+          alt="Captura real de Sapien en modo noche con una respuesta y fuentes citadas."
+        >
+      </figure>
     </section>
 
     <section class="features" aria-label="Características">
       <article>
         <span>01</span>
         <h2>Contexto descriptivo</h2>
-        <p>Describe el tema de cada documento para que Sapien seleccione solo las fuentes relevantes.</p>
+        <p>Describí el tema de cada documento para que Sapien seleccione solo las fuentes relevantes.</p>
       </article>
       <article>
         <span>02</span>
@@ -80,6 +108,199 @@
         <p>Las respuestas conservan referencias a archivos, páginas y secciones.</p>
       </article>
     </section>
+
+    <section class="section architecture" id="arquitectura">
+      <header class="section-head">
+        <p class="eyebrow">Arquitectura</p>
+        <h2>Tres modelos locales,<br>un solo flujo privado.</h2>
+        <p class="section-lead">
+          Sapien encadena tres etapas sobre tu equipo. El portero elige el historial útil,
+          el recuperador busca evidencia y el redactor responde con citas. En equipos con
+          RAM suficiente, MiniLM y el redactor quedan residentes para no recargarlos en
+          cada turno.
+        </p>
+      </header>
+
+      <div class="flow" aria-label="Flujo de una consulta">
+        <span class="flow-chip">Pregunta + historial</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-chip accent">Portero</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-chip accent">Recuperador</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-chip accent">Redactor</span>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <span class="flow-chip">Respuesta con fuentes</span>
+      </div>
+
+      <ol class="pipeline">
+        <li class="stage">
+          <div class="stage-head">
+            <span class="stage-num">01</span>
+            <span class="stage-tag">Portero</span>
+          </div>
+          <h3>Elegí qué mensajes importan</h3>
+          <p>
+            Lee la pregunta y el historial reciente, y decide qué mensajes anteriores son
+            relevantes para la consulta actual. Así el redactor recibe solo el contexto útil.
+          </p>
+          <ul class="stage-specs">
+            <li>Qwen3 0.6B + LoRA</li>
+            <li>GGUF Q4_K_M</li>
+            <li>Salida JSON con gramática</li>
+          </ul>
+        </li>
+        <li class="stage">
+          <div class="stage-head">
+            <span class="stage-num">02</span>
+            <span class="stage-tag">Recuperador</span>
+          </div>
+          <h3>Buscá evidencia en tus documentos</h3>
+          <p>
+            Combina búsqueda semántica con MiniLM multilingüe y búsqueda léxica BM25, y
+            fusiona ambos rankings con RRF. La descripción de cada documento ayuda a
+            decidir cuándo es relevante.
+          </p>
+          <ul class="stage-specs">
+            <li>MiniLM multilingüe</li>
+            <li>FAISS / NumPy + BM25</li>
+            <li>Fusión RRF · umbral configurable</li>
+          </ul>
+        </li>
+        <li class="stage">
+          <div class="stage-head">
+            <span class="stage-num">03</span>
+            <span class="stage-tag">Redactor</span>
+          </div>
+          <h3>Redactá y citá las fuentes</h3>
+          <p>
+            Recibe los fragmentos recuperados, el historial elegido y tu pregunta. Responde
+            en streaming, cita con [1], [2]… y resume documentos largos con un proceso map-reduce.
+            En el perfil de bajo consumo prioriza respuestas breves.
+          </p>
+          <ul class="stage-specs">
+            <li>Qwen2.5 1.5B Instruct</li>
+            <li>GGUF Q4_K_M</li>
+            <li>Citas [n] · resumen map-reduce</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="specs" aria-label="Datos de la arquitectura">
+        <article>
+          <strong>2,75 GB</strong>
+          <span>de RAM pico medido, con MiniLM y redactor residentes cuando el equipo tiene RAM suficiente.</span>
+        </article>
+        <article>
+          <strong>3</strong>
+          <span>etapas encadenadas: portero, recuperador y redactor, una consulta a la vez.</span>
+        </article>
+        <article>
+          <strong>0</strong>
+          <span>datos enviados a internet: documentos, preguntas y respuestas se procesan en tu equipo.</span>
+        </article>
+        <article>
+          <strong>“No lo sé”</strong>
+          <span>cuando la mejor similitud no supera el umbral, no inventa ni ejecuta al redactor.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section requirements" id="requisitos">
+      <div class="requirements-copy">
+        <header class="section-head">
+          <p class="eyebrow">Requisitos</p>
+          <h2>Qué necesitás<br>para correrlo.</h2>
+        </header>
+        <ul class="check-list">
+          <li>Windows de 64 bits (probado en Windows 10/11).</li>
+          <li>CPU con AVX2; no hace falta GPU.</li>
+          <li>≈ 3 GB de RAM libres (pico medido: 2,75 GB; recomendado: 4 GB).</li>
+          <li>≈ 2 GB en disco para los modelos locales: portero, redactor y embeddings.</li>
+          <li>PDF con texto seleccionable, DOCX, TXT y Markdown. Los PDF escaneados no son compatibles.</li>
+        </ul>
+        <p class="note">
+          Sapien no descarga modelos automáticamente: la carpeta <code>Sapien</code> del
+          Escritorio debe incluir <code>models/sapien1</code> con <code>portero.gguf</code>,
+          <code>redactor.gguf</code> y <code>embeddings/</code>. El ejecutable aprovecha esa
+          instalación local y, si incluye el entorno <code>.venv</code>, mantiene la búsqueda
+          semántica MiniLM. Una vez instalado, todo funciona sin conexión.
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span class="step-num">01</span>
+          <div>
+            <h3>Descargá Sapien</h3>
+            <p>Bajá <code>Sapien.exe</code> (<span data-release-size>79 MB</span>, Windows) desde el botón de descarga: siempre apunta a la última versión publicada.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <div>
+            <h3>Conservá la carpeta local</h3>
+            <p>Mantené la carpeta Sapien en el Escritorio con <code>models/sapien1</code> y su entorno local. El ejecutable usa esa instalación y no sube nada a la nube.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <div>
+            <h3>Agregá contexto y preguntá</h3>
+            <p>Abrí Sapien, sumá tus documentos en la pestaña Contexto con una descripción temática y lanzá tu primera pregunta.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section faq" id="preguntas">
+      <header class="section-head centered">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Lo que conviene saber.</h2>
+      </header>
+      <div class="faq-list">
+        <details open>
+          <summary>¿Sapien envía mis documentos a internet?</summary>
+          <p>No. Los documentos, las preguntas, los embeddings y las respuestas se procesan y guardan en tu equipo. El modo offline no consulta servicios externos.</p>
+        </details>
+        <details>
+          <summary>¿Cómo se actualiza Sapien?</summary>
+          <p>Cada versión se publica como un release de GitHub. Esta página consulta la última publicación y actualiza sola la versión, el tamaño, la fecha y el enlace de descarga: el botón siempre entrega el <code>Sapien.exe</code> más reciente. La landing no guarda una copia propia del ejecutable.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa si Sapien no encuentra evidencia suficiente?</summary>
+          <p>Responde “No lo sé” y ni siquiera ejecuta al redactor. No inventa citas ni datos que no estén en tus documentos.</p>
+        </details>
+        <details>
+          <summary>¿Qué formatos de archivo acepta?</summary>
+          <p>PDF con texto seleccionable, DOCX, TXT y Markdown. Los archivos se convierten a Markdown y conservan página o sección como metadatos de cita. Los PDF escaneados (solo imagen) todavía no son compatibles.</p>
+        </details>
+        <details>
+          <summary>¿Necesito una GPU o conexión a internet?</summary>
+          <p>No hace falta GPU: Sapien corre en CPU y usa unos 3 GB de RAM como pico medido (2,75 GB). Tampoco necesita internet después de la instalación; los modelos son archivos locales.</p>
+        </details>
+        <details>
+          <summary>¿El ejecutable funciona por sí solo?</summary>
+          <p>El <code>Sapien.exe</code> es liviano (≈79 MB) y funciona como interfaz de la instalación local: necesita la carpeta Sapien con sus modelos y su entorno. No descarga modelos ni depende de la nube.</p>
+        </details>
+        <details>
+          <summary>¿Cómo garantiza que las respuestas tengan fuentes reales?</summary>
+          <p>El redactor solo recibe fragmentos recuperados de tus documentos y cita con [1], [2], etc. Debajo de cada respuesta aparece la lista de fuentes con archivo y página o sección.</p>
+        </details>
+        <details>
+          <summary>¿Puede resumir documentos largos?</summary>
+          <p>Sí. Los resúmenes usan un proceso map-reduce: primero resume por partes y luego integra el resultado, todo localmente.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto tarda en responder?</summary>
+          <p>Depende del equipo y del contexto. En un Ryzen 5 3450U, CPU-only y perfil de bajo consumo, una respuesta de charla ronda 7 s (18 s la primera) y una documental 13–36 s. El arranque inicial ronda 1–2 min porque se cargan los modelos y el índice local.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Desarrollado por <strong>Gaspar Corces</strong> · <span id="footerVersion">v1.0.0</span></p>
+    </footer>
   </main>
 </body>
 </html>
