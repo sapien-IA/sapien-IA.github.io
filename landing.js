@@ -18,7 +18,7 @@
       button.setAttribute("aria-pressed", String(button.dataset.themeChoice === selected));
     });
     if (themeMeta) {
-      themeMeta.setAttribute("content", selected === "dark" ? "#111111" : "#ffffff");
+      themeMeta.setAttribute("content", selected === "dark" ? "#16130f" : "#f7f4ec");
     }
     if (persist) {
       try {

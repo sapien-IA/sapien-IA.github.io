@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sapien — IA local para tus documentos</title>
-  <meta name="description" content="Sapien es una IA local para Windows: busca en tus documentos, responde con fuentes citadas y funciona sin enviar tus archivos a internet.">
-  <meta name="theme-color" id="themeColor" content="#ffffff">
+  <title>Sapien AI — IA local para tus documentos</title>
+  <meta name="description" content="Sapien AI es una IA local para Windows: busca en tus documentos, responde con fuentes citadas y funciona sin enviar tus archivos a internet.">
+  <meta name="theme-color" id="themeColor" content="#f7f4ec">
   <link rel="canonical" href="https://sapien-ia.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
-  <meta property="og:site_name" content="Sapien">
-  <meta property="og:title" content="Sapien — Tu contexto. Tu equipo. Tu IA.">
+  <meta property="og:site_name" content="Sapien AI">
+  <meta property="og:title" content="Sapien AI — La IA es la herramienta. Vos sos el centro.">
   <meta property="og:description" content="IA local para Windows: respuestas con fuentes citadas, búsqueda híbrida MiniLM + BM25 y arquitectura 100 % offline.">
   <meta property="og:url" content="https://sapien-ia.github.io/">
   <meta property="og:image" content="https://sapien-ia.github.io/captura-sapien.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script>
     try {
       if (localStorage.getItem("sapien-theme") === "dark") {
@@ -27,14 +27,14 @@
   <!-- SAPIEN_RELEASE_START -->
   <script>window.SAPIEN_RELEASE = {"version": "1.0.1", "tag": "v1.0.1", "file": "Sapien.exe", "size": 79468568, "size_label": "79 MB", "sha256": "77d4e2e792ef98625437aeb698def0cffdeb4640c9534257dd6ef3fe2bad4988", "built_at": "2026-12-19", "repo": "sapien-IA/sapien-IA.github.io", "download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe", "release_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest", "code_file": "sapien1-codigo.zip", "code_size": 42159, "code_sha256": "fe4a7d275100e56526c82ecf2ef31c4fecb7f83777bf16fd9c2a5ec73760fc5e", "code_download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/sapien1-codigo.zip"};</script>
   <!-- SAPIEN_RELEASE_END -->
-  <script src="landing.js?v=2" defer></script>
+  <script src="landing.js?v=3" defer></script>
 </head>
 <body>
   <main class="shell">
     <header class="nav" aria-label="Principal">
-      <a class="brand" href="#" aria-label="Inicio de Sapien">
-        <img class="brand-logo" src="logo.png" alt="">
-        <span>sapien</span>
+      <a class="brand" href="#" aria-label="Inicio de Sapien AI">
+        <span class="brand-mark"><img class="brand-logo" src="logo.png" alt=""></span>
+        <span class="brand-word">sapien <span class="brand-ai">AI</span></span>
       </a>
       <nav class="nav-links" aria-label="Secciones">
         <a class="nav-link" href="#arquitectura">Arquitectura</a>
@@ -52,11 +52,12 @@
 
     <section class="hero">
       <div class="copy">
-        <p class="eyebrow">IA local · Windows</p>
-        <h1>Tu contexto.<br>Tu equipo.<br>Tu IA.</h1>
+        <p class="eyebrow">Sapien AI · IA local y privada</p>
+        <h1>La IA es la herramienta.<br><span class="scribble"><em>Vos sos el centro</em></span>.</h1>
         <p class="lead">
-          Sapien busca dentro de tus documentos, organiza las respuestas con fuentes
-          y funciona sin enviar tus archivos a servicios externos.
+          Sapien busca en tus documentos, responde con fuentes citadas y funciona
+          sin enviar tus archivos a internet. Una herramienta cercana, hecha a tu
+          medida, que corre en tu propia computadora.
         </p>
         <div class="actions" id="descargar">
           <a class="download" id="downloadLink" data-release-link href="https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe" download>
@@ -88,6 +89,7 @@
           height="950"
           alt="Captura real de Sapien en modo noche con una respuesta y fuentes citadas."
         >
+        <figcaption>Sapien en tu escritorio</figcaption>
       </figure>
     </section>
 
@@ -107,6 +109,30 @@
         <h2>Fuentes citadas</h2>
         <p>Las respuestas conservan referencias a archivos, páginas y secciones.</p>
       </article>
+    </section>
+
+    <section class="creed" aria-label="La idea de Sapien">
+      <p class="eyebrow">La idea</p>
+      <p class="creed-line">Toda herramienta nació para <em>extender</em> al ser humano.</p>
+      <p class="creed-text">
+        Del sílex al astrolabio, del engranaje al vuelo, cada invención amplió lo que
+        podemos hacer. Sapien AI es la siguiente: una herramienta que no reemplaza tu
+        criterio, lo potencia. Corre en tu equipo, cita tus fuentes y no se lleva tus documentos.
+      </p>
+      <ol class="tool-line" aria-label="De las herramientas antiguas a la IA">
+        <li>sílex</li>
+        <li>fuego</li>
+        <li>rueda</li>
+        <li>esfera armilar</li>
+        <li>astrolabio</li>
+        <li>engranajes</li>
+        <li>vuelo
+          <svg class="tool-arrow" viewBox="0 0 38 14" aria-hidden="true" focusable="false">
+            <path d="M2 8c9-4 20-5 32-2M27 2c3 2 5 3 8 4-3 1-6 3-8 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </li>
+        <li class="is-now">hoy, IA</li>
+      </ol>
     </section>
 
     <section class="section architecture" id="arquitectura">
