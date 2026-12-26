@@ -5,7 +5,7 @@
   const RELEASES_URL = `https://github.com/${REPO}/releases`;
   const LATEST_URL = `${RELEASES_URL}/latest`;
   const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
-  const LATEST_DOWNLOAD_URL = `${LATEST_URL}/download/Sapien.exe`;
+  const LATEST_DOWNLOAD_URL = `${LATEST_URL}/download/Sapien-Setup.exe`;
   const THEME_KEY = "sapien-theme";
 
   const themeButtons = document.querySelectorAll("[data-theme-choice]");
@@ -55,9 +55,13 @@
     if (!release) return;
     const version = String(release.version || "").replace(/^v/i, "");
     const versionLabel = version ? `v${version}` : null;
-    const sizeLabel = formatMegabytes(release.size) || release.size_label || null;
+    const sizeLabel = formatMegabytes(release.setup_size)
+      || formatMegabytes(release.size)
+      || release.setup_size_label
+      || release.size_label
+      || null;
     const dateLabel = formatDate(release.built_at || release.published_at);
-    const downloadUrl = release.download_url || LATEST_DOWNLOAD_URL;
+    const downloadUrl = release.setup_download_url || release.download_url || LATEST_DOWNLOAD_URL;
     const releaseUrl = release.release_url
       || (versionLabel ? `${RELEASES_URL}/tag/${versionLabel}` : LATEST_URL);
 
@@ -91,12 +95,17 @@
       const data = await response.json();
       if (!data || !data.tag_name) return;
       const assets = Array.isArray(data.assets) ? data.assets : [];
-      const asset = assets.find((item) => item.name === "Sapien.exe");
+      const asset = assets.find((item) => item.name === "Sapien-Setup.exe")
+        || assets.find((item) => item.name === "Sapien.exe");
+      if (!asset) return;
+      const esInstalador = asset.name === "Sapien-Setup.exe";
       applyRelease({
         version: data.tag_name,
-        size: asset ? asset.size : undefined,
+        setup_size: esInstalador ? asset.size : undefined,
+        size: esInstalador ? undefined : asset.size,
         built_at: data.published_at,
-        download_url: asset ? asset.browser_download_url : LATEST_DOWNLOAD_URL,
+        setup_download_url: esInstalador ? asset.browser_download_url : undefined,
+        download_url: esInstalador ? undefined : asset.browser_download_url,
         release_url: data.html_url || LATEST_URL,
       });
     } catch (_) {

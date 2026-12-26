@@ -25,7 +25,7 @@
     } catch (_) {}
   </script>
   <!-- SAPIEN_RELEASE_START -->
-  <script>window.SAPIEN_RELEASE = {"version": "1.0.1", "tag": "v1.0.1", "file": "Sapien.exe", "size": 79468568, "size_label": "79 MB", "sha256": "77d4e2e792ef98625437aeb698def0cffdeb4640c9534257dd6ef3fe2bad4988", "built_at": "2026-12-19", "repo": "sapien-IA/sapien-IA.github.io", "download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe", "release_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest", "code_file": "sapien1-codigo.zip", "code_size": 42159, "code_sha256": "fe4a7d275100e56526c82ecf2ef31c4fecb7f83777bf16fd9c2a5ec73760fc5e", "code_download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/sapien1-codigo.zip"};</script>
+  <script>window.SAPIEN_RELEASE = {"version": "1.0.2", "tag": "v1.0.2", "file": "Sapien.exe", "size": 79537786, "size_label": "80 MB", "sha256": "2c43330651044df135ff41694ed9c4e49cc6d552c0c90201a2a97b90bbdfaa40", "built_at": "2026-12-26", "repo": "sapien-IA/sapien-IA.github.io", "download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe", "release_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest", "code_file": "sapien1-codigo.zip", "code_size": 55205, "code_sha256": "dca315006486b49014038e3b1be95f21f70f7843aed25ec62fc6ebda905bd372", "code_download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/sapien1-codigo.zip", "setup_file": "Sapien-Setup.exe", "setup_size": 80883259, "setup_size_label": "81 MB", "setup_sha256": "49ff64f4b4ca6c2cf319784d5076933df1e43f3fb4b36f284498507d3cd5e40c", "setup_download_url": "https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien-Setup.exe"};</script>
   <!-- SAPIEN_RELEASE_END -->
   <script src="landing.js?v=3" defer></script>
 </head>
@@ -60,11 +60,11 @@
           medida, que corre en tu propia computadora.
         </p>
         <div class="actions" id="descargar">
-          <a class="download" id="downloadLink" data-release-link href="https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien.exe" download>
-            Descargar Sapien
-            <span>Windows · <span id="downloadSize">79 MB</span> · <span id="downloadVersion">v1.0.0</span></span>
+          <a class="download" id="downloadLink" data-release-link href="https://github.com/sapien-IA/sapien-IA.github.io/releases/latest/download/Sapien-Setup.exe" download>
+            Descargar instalador
+            <span>Windows 10/11 · <span id="downloadSize">40 MB</span> · <span id="downloadVersion">v1.0.1</span></span>
           </a>
-          <span class="status"><i></i> Requiere la carpeta local de Sapien</span>
+          <span class="status"><i></i> Sin administrador · modelos incluidos en la instalación (~1,9 GB)</span>
         </div>
         <p class="release-line">
           Última versión: <strong id="releaseVersion">v1.0.0</strong> ·
@@ -239,18 +239,19 @@
           <h2>Qué necesitás<br>para correrlo.</h2>
         </header>
         <ul class="check-list">
-          <li>Windows de 64 bits (probado en Windows 10/11).</li>
+          <li>Windows 10/11 de 64 bits; no hace falta ser administrador.</li>
           <li>CPU con AVX2; no hace falta GPU.</li>
           <li>≈ 3 GB de RAM libres (pico medido: 2,75 GB; recomendado: 4 GB).</li>
-          <li>≈ 2 GB en disco para los modelos locales: portero, redactor y embeddings.</li>
+          <li>≈ 2,3 GB de disco en total (instalador, modelos y datos).</li>
           <li>PDF con texto seleccionable, DOCX, TXT y Markdown. Los PDF escaneados no son compatibles.</li>
         </ul>
         <p class="note">
-          Sapien no descarga modelos automáticamente: la carpeta <code>Sapien</code> del
-          Escritorio debe incluir <code>models/sapien1</code> con <code>portero.gguf</code>,
-          <code>redactor.gguf</code> y <code>embeddings/</code>. El ejecutable aprovecha esa
-          instalación local y, si incluye el entorno <code>.venv</code>, mantiene la búsqueda
-          semántica MiniLM. Una vez instalado, todo funciona sin conexión.
+          El instalador <code>Sapien-Setup.exe</code> no pide administrador: instala todo en tu
+          carpeta de usuario (<code>%LOCALAPPDATA%\Sapien</code>) y descarga los modelos
+          (<code>portero.gguf</code>, <code>redactor.gguf</code> y <code>embeddings/</code>)
+          desde Hugging Face verificando cada archivo con SHA-256. Si la descarga se corta,
+          se reanuda. Tus documentos y conversaciones quedan aparte, en
+          <code>Documentos\Sapien</code>. Después de instalar, todo funciona sin conexión.
         </p>
       </div>
 
@@ -258,22 +259,22 @@
         <li>
           <span class="step-num">01</span>
           <div>
-            <h3>Descargá Sapien</h3>
-            <p>Bajá <code>Sapien.exe</code> (<span data-release-size>79 MB</span>, Windows) desde el botón de descarga: siempre apunta a la última versión publicada.</p>
+            <h3>Descargá el instalador</h3>
+            <p>Bajá <code>Sapien-Setup.exe</code> (<span data-release-size>40 MB</span>, Windows) desde el botón de descarga: siempre apunta a la última versión publicada.</p>
           </div>
         </li>
         <li>
           <span class="step-num">02</span>
           <div>
-            <h3>Conservá la carpeta local</h3>
-            <p>Mantené la carpeta Sapien en el Escritorio con <code>models/sapien1</code> y su entorno local. El ejecutable usa esa instalación y no sube nada a la nube.</p>
+            <h3>Abrilo y esperá los modelos</h3>
+            <p>Se instala por usuario, sin administrador, y descarga los modelos (~1,9 GB) con verificación SHA-256. Crea los accesos directos y el desinstalador. Solo necesita internet en este paso.</p>
           </div>
         </li>
         <li>
           <span class="step-num">03</span>
           <div>
             <h3>Agregá contexto y preguntá</h3>
-            <p>Abrí Sapien, sumá tus documentos en la pestaña Contexto con una descripción temática y lanzá tu primera pregunta.</p>
+            <p>Abrí Sapien, sumá tus documentos en la pestaña Contexto con una descripción temática y lanzá tu primera pregunta. Tus datos quedan en <code>Documentos\Sapien</code>.</p>
           </div>
         </li>
       </ol>
@@ -291,7 +292,11 @@
         </details>
         <details>
           <summary>¿Cómo se actualiza Sapien?</summary>
-          <p>Desde la v1.0.1, Sapien incluye el botón «Buscar actualización»: consulta el último release de GitHub, descarga el ejecutable y el código, verifica sus SHA-256 y los instala al reiniciar. Los modelos, el contexto y el entorno local no se tocan. Esta página también consulta la última publicación y actualiza sola la versión, el tamaño, la fecha y el enlace de descarga.</p>
+          <p>Desde la v1.0.1, Sapien incluye el botón «Buscar actualización»: consulta el último release de GitHub y el catálogo de modelos en Hugging Face, descarga solo lo que cambió, verifica los SHA-256 y lo instala al reiniciar. Tus documentos y conversaciones (en <code>Documentos\Sapien</code>) no se tocan. Si cambia el motor de búsqueda semántica, volvé a ejecutar <code>Sapien-Setup.exe</code> para actualizarlo.</p>
+        </details>
+        <details>
+          <summary>¿Dónde se instala y dónde quedan mis datos?</summary>
+          <p>La aplicación se instala por usuario en <code>%LOCALAPPDATA%\Sapien</code>, sin pedir administrador. Tus documentos, conversaciones y la caché de búsqueda quedan aparte, en <code>Documentos\Sapien</code>, para que sobrevivan a actualizaciones y a una desinstalación. El instalador crea accesos directos en el Escritorio y en el menú Inicio, y el desinstalador se ocupa de la aplicación y los modelos.</p>
         </details>
         <details>
           <summary>¿Qué pasa si Sapien no encuentra evidencia suficiente?</summary>
@@ -303,11 +308,11 @@
         </details>
         <details>
           <summary>¿Necesito una GPU o conexión a internet?</summary>
-          <p>No hace falta GPU: Sapien corre en CPU y usa unos 3 GB de RAM como pico medido (2,75 GB). Tampoco necesita internet después de la instalación; los modelos son archivos locales.</p>
+          <p>No hace falta GPU: Sapien corre en CPU y usa unos 3 GB de RAM como pico medido (2,75 GB). Solo necesitás internet durante la instalación para descargar los modelos; después, los modelos son archivos locales y todo funciona sin conexión.</p>
         </details>
         <details>
           <summary>¿El ejecutable funciona por sí solo?</summary>
-          <p>El <code>Sapien.exe</code> es liviano (≈79 MB) y funciona como interfaz de la instalación local: necesita la carpeta Sapien con sus modelos y su entorno. No descarga modelos ni depende de la nube.</p>
+          <p>El instalador deja <code>Sapien.exe</code> (≈79 MB) junto con el código y los modelos en tu carpeta de usuario. El ejecutable no descarga nada por su cuenta: solo el botón «Buscar actualización» consulta GitHub y Hugging Face cuando lo apretás.</p>
         </details>
         <details>
           <summary>¿Cómo garantiza que las respuestas tengan fuentes reales?</summary>
