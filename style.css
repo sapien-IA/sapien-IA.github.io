@@ -898,7 +898,7 @@ code {
 
 .download-band {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   gap: clamp(40px, 6vw, 72px);
   align-items: center;
 }
@@ -929,7 +929,7 @@ code {
 
 .install-preview {
   width: 100%;
-  max-width: 420px;
+  max-width: 620px;
   margin: 0;
   justify-self: end;
 }
@@ -949,7 +949,7 @@ code {
 .install-preview figcaption {
   padding: 12px 2px 0;
   color: var(--text-subtle);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -1036,7 +1036,8 @@ code {
   .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
   .requirements { grid-template-columns: 1fr; gap: 36px; }
   .maker { gap: 40px; }
-  .download-band { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 44px; }
+  .download-band { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 44px; }
+  .install-preview { max-width: 420px; }
 }
 
 @media (max-width: 850px) {
@@ -1052,7 +1053,8 @@ code {
   .yacimiento .well-figure { grid-column: 1; grid-row: auto; }
   .well-figure { max-width: 280px; }
   .download-band { grid-template-columns: 1fr; gap: 36px; }
-  .install-preview { justify-self: start; max-width: 420px; }
+  .install-preview { justify-self: start; max-width: 640px; }
+  .install-preview figcaption { font-size: 13.5px; }
 }
 
 @media (max-width: 760px) {
