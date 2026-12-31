@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>Sapien · Administración</title>
   <link rel="icon" type="image/png" href="../logo.png?v=2">
-  <link rel="stylesheet" href="admin.css?v=1">
-  <script src="admin.js?v=1" defer></script>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <script src="admin.js?v=2" defer></script>
 </head>
 <body>
   <main class="admin-shell">
@@ -22,10 +22,10 @@
 
     <section id="loginView" class="card login-card" aria-labelledby="loginTitle">
       <p class="eyebrow">Acceso privado</p>
-      <h1 id="loginTitle">Panel de descargas</h1>
+      <h1 id="loginTitle">Panel de administración</h1>
       <p class="muted">
-        Solo para administración. Los datos son anónimos: no se guardan IPs,
-        cookies, nombres ni identificadores de personas.
+        Solo para administración. La landing y la app de escritorio usan datos
+        anónimos: no se guardan IPs, cookies, nombres ni identificadores de personas.
       </p>
       <form id="loginForm" novalidate>
         <label for="loginEmail">Correo</label>
@@ -40,7 +40,7 @@
     <section id="appView" hidden aria-labelledby="panelTitle">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Panel de descargas</p>
+          <p class="eyebrow">Panel de administración</p>
           <h1 id="panelTitle">Actividad de la landing</h1>
           <p class="muted" id="sessionInfo"></p>
         </div>
@@ -58,8 +58,14 @@
         </div>
       </div>
 
+      <div class="panel-tabs" role="tablist" aria-label="Secciones del panel">
+        <button class="panel-tab is-active" id="tabLanding" type="button" role="tab" aria-selected="true" aria-controls="landingPanel">Landing</button>
+        <button class="panel-tab" id="tabApp" type="button" role="tab" aria-selected="false" aria-controls="appPanel">App de escritorio</button>
+      </div>
+
       <p id="statusLine" class="status" role="status" aria-live="polite"></p>
 
+      <section id="landingPanel" role="tabpanel" aria-labelledby="tabLanding">
       <section class="kpis" aria-label="Resumen del periodo">
         <article class="kpi card">
           <span class="kpi-label">Descargas iniciadas</span>
@@ -149,6 +155,76 @@
           </div>
         </section>
       </div>
+      </section>
+
+      <section id="appPanel" role="tabpanel" aria-labelledby="tabApp" hidden>
+        <section class="kpis" aria-label="Resumen de la app en el periodo">
+          <article class="kpi card">
+            <span class="kpi-label">Equipos distintos</span>
+            <strong id="kpiAppDevices">—</strong>
+            <span class="kpi-hint" id="kpiAppDevicesHint">en el periodo</span>
+          </article>
+          <article class="kpi card">
+            <span class="kpi-label">Aperturas</span>
+            <strong id="kpiAppOpens">—</strong>
+            <span class="kpi-hint" id="kpiAppOpensHint">en el periodo</span>
+          </article>
+          <article class="kpi card">
+            <span class="kpi-label">Modo más frecuente</span>
+            <strong id="kpiAppMode" class="kpi-mode">—</strong>
+            <span class="kpi-hint" id="kpiAppModeHint">sin respuestas</span>
+          </article>
+          <article class="kpi card">
+            <span class="kpi-label">Horario pico</span>
+            <strong id="kpiAppPeak" class="kpi-mode">—</strong>
+            <span class="kpi-hint" id="kpiAppPeakHint">hora local de cada equipo</span>
+          </article>
+        </section>
+
+        <div class="grid">
+          <section class="card wide" aria-labelledby="appDaysTitle">
+            <div class="card-head">
+              <h2 id="appDaysTitle">Aperturas por día</h2>
+              <span class="hint" id="appDaysHint"></span>
+            </div>
+            <div id="chartAppDays" class="chart"></div>
+          </section>
+
+          <section class="card" aria-labelledby="appHoursTitle">
+            <div class="card-head">
+              <h2 id="appHoursTitle">Horas pico</h2>
+              <span class="hint">hora local de cada equipo</span>
+            </div>
+            <div id="chartAppHours" class="chart chart-hours"></div>
+          </section>
+
+          <section class="card" aria-labelledby="appModesTitle">
+            <div class="card-head">
+              <h2 id="appModesTitle">Modos de respuesta</h2>
+              <span class="hint" id="appModesHint"></span>
+            </div>
+            <p class="hint">Modo efectivo con el que respondió Sapien; no se registra el modo elegido.</p>
+            <div id="listAppModes" class="rank mode-rank"></div>
+            <p class="app-modes-note" id="appModesNote"></p>
+          </section>
+
+          <section class="card" aria-labelledby="appVersionsTitle">
+            <h2 id="appVersionsTitle">Versiones de la app</h2>
+            <p class="hint">Aperturas por versión instalada</p>
+            <div id="listAppVersions" class="rank"></div>
+          </section>
+
+          <section class="card" aria-labelledby="appNotesTitle">
+            <h2 id="appNotesTitle">Cómo leer estos datos</h2>
+            <ul class="notes-list">
+              <li><strong>Equipos distintos:</strong> UUID aleatorio de instalación; no son personas verificadas. Si se alcanza el tope de 5.000 aperturas, es un mínimo.</li>
+              <li><strong>Aperturas:</strong> veces que se mostró la ventana principal. El día y la hora pico usan la fecha y hora local de cada equipo.</li>
+              <li><strong>Modos:</strong> Charla, Documental, Resumen y Sin contexto («No lo sé») son resultados efectivos separados; no se suman entre sí.</li>
+              <li><strong>Privacidad:</strong> no se guardan documentos, preguntas, respuestas, historial, correo ni datos de hardware.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
     </section>
   </main>
 </body>

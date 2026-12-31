@@ -8,15 +8,44 @@
   const PROJECT_ID = "sapien-analytics";
   const API_KEY = "AIzaSyCc0UW3DhjsFA7i159s9HH7SM6XuPtef9o";
   const COLLECTION = "downloads";
+  const APP_OPENS_COLLECTION = "app_opens";
+  const APP_RESPONSES_COLLECTION = "app_responses";
   const ADMIN_UID = "7rVuxpFv6qZIvVm0nZSw4lww5ry1";
   const SESSION_KEY = "sapien-admin-session";
   const QUERY_LIMIT = 3000;
+  const APP_OPENS_LIMIT = 5000;
   const RECENT_LIMIT = 50;
   const MAX_DAY_BARS = 90;
+
+  // Solo modos efectivos: lo que Sapien respondió, no lo que eligió la persona.
+  const APP_MODES = [
+    {
+      key: "charla",
+      label: "Charla",
+      description: "Conversación sin buscar en documentos.",
+    },
+    {
+      key: "documental",
+      label: "Documental",
+      description: "Respuesta documental con fuentes, sin ser un resumen.",
+    },
+    {
+      key: "resumen",
+      label: "Resumen",
+      description: "Respuesta de resumen map-reduce.",
+    },
+    {
+      key: "sin_contexto",
+      label: "Sin contexto («No lo sé»)",
+      shortLabel: "Sin contexto",
+      description: "No hubo evidencia suficiente y se respondió «No lo sé».",
+    },
+  ];
 
   const AUTH_BASE = "https://identitytoolkit.googleapis.com/v1";
   const TOKEN_URL = `https://securetoken.googleapis.com/v1/token?key=${API_KEY}`;
   const QUERY_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
+  const AGGREGATION_QUERY_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runAggregationQuery`;
 
   const $ = (id) => document.getElementById(id);
   const numberFmt = new Intl.NumberFormat("es-ES");
@@ -57,7 +86,13 @@
   const state = {
     session: null,
     events: [],
+    appOpens: [],
+    appModes: null,
+    appTruncated: false,
     rangeDays: 7,
+    activeTab: "landing",
+    loaded: { landing: null, app: null },
+    status: { landing: "", app: "" },
     loading: false,
   };
 
@@ -89,6 +124,12 @@
   function clearSession() {
     state.session = null;
     state.events = [];
+    state.appOpens = [];
+    state.appModes = null;
+    state.appTruncated = false;
+    state.activeTab = "landing";
+    state.loaded = { landing: null, app: null };
+    state.status = { landing: "", app: "" };
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch (_) {}
@@ -197,8 +238,63 @@
     return value && typeof value.stringValue === "string" ? value.stringValue : "";
   }
 
-  async function fetchEvents(retried = false) {
+  function fieldInt(fields, name) {
+    const value = fields && fields[name];
+    if (!value) return null;
+    const raw = value.integerValue !== undefined ? value.integerValue : value.doubleValue;
+    if (raw === undefined || raw === null) return null;
+    const number = Number(raw);
+    return Number.isFinite(number) ? Math.trunc(number) : null;
+  }
+
+  function parseLocalDateKey(key) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || "");
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    if (
+      date.getFullYear() !== year
+      || date.getMonth() !== month - 1
+      || date.getDate() !== day
+    ) {
+      return null;
+    }
+    return date;
+  }
+
+  async function postFirestore(url, body, retried = false) {
     const token = await ensureToken();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+    } catch (_) {
+      throw new Error("No se pudieron cargar los datos. Revisa la conexión.");
+    }
+
+    if (response.status === 401 && !retried) {
+      await refreshSession();
+      return postFirestore(url, body, true);
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError("La sesión no es válida o caducó.");
+    }
+    if (!response.ok) {
+      throw new Error("No se pudieron cargar los datos.");
+    }
+    return response.json().catch(() => null);
+  }
+
+  async function fetchEvents() {
     const since = rangeSince(state.rangeDays);
     const structuredQuery = {
       from: [{ collectionId: COLLECTION }],
@@ -215,33 +311,7 @@
       };
     }
 
-    let response;
-    try {
-      response = await fetch(QUERY_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ structuredQuery }),
-        cache: "no-store",
-      });
-    } catch (_) {
-      throw new Error("No se pudieron cargar los datos. Revisa la conexión.");
-    }
-
-    if (response.status === 401 && !retried) {
-      await refreshSession();
-      return fetchEvents(true);
-    }
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError("La sesión no es válida o caducó.");
-    }
-    if (!response.ok) {
-      throw new Error("No se pudieron cargar los datos.");
-    }
-
-    const rows = await response.json().catch(() => null);
+    const rows = await postFirestore(QUERY_URL, { structuredQuery });
     if (!Array.isArray(rows)) {
       throw new Error("Respuesta inesperada del servidor.");
     }
@@ -267,6 +337,108 @@
     }
     events.sort((a, b) => b.t - a.t);
     return events;
+  }
+
+  // ---------------------------------------------------------------------------
+  // App de escritorio: aperturas y modos efectivos
+  // ---------------------------------------------------------------------------
+
+  async function fetchAppOpens() {
+    const since = rangeSince(state.rangeDays);
+    const structuredQuery = {
+      from: [{ collectionId: APP_OPENS_COLLECTION }],
+      orderBy: [{ field: { fieldPath: "t" }, direction: "DESCENDING" }],
+      limit: APP_OPENS_LIMIT,
+    };
+    if (since !== null) {
+      structuredQuery.where = {
+        fieldFilter: {
+          field: { fieldPath: "t" },
+          op: "GREATER_THAN_OR_EQUAL",
+          value: { timestampValue: new Date(since).toISOString() },
+        },
+      };
+    }
+
+    const rows = await postFirestore(QUERY_URL, { structuredQuery });
+    if (!Array.isArray(rows)) {
+      throw new Error("Respuesta inesperada del servidor.");
+    }
+
+    const opens = [];
+    for (const row of rows) {
+      if (!row || !row.document) continue;
+      const fields = row.document.fields || {};
+      const t = Date.parse(fields.t && fields.t.timestampValue ? fields.t.timestampValue : "");
+      if (!Number.isFinite(t)) continue;
+      const rawDay = fieldString(fields, "d");
+      const localDay = parseLocalDateKey(rawDay) ? rawDay : dayKey(t);
+      const rawHour = fieldInt(fields, "h");
+      const hour = rawHour !== null && rawHour >= 0 && rawHour <= 23 ? rawHour : null;
+      opens.push({
+        t,
+        id: fieldString(fields, "id"),
+        ver: fieldString(fields, "ver"),
+        d: localDay,
+        h: hour,
+      });
+    }
+    opens.sort((a, b) => b.t - a.t);
+    return { opens, truncated: opens.length >= APP_OPENS_LIMIT };
+  }
+
+  async function fetchModeCount(mode) {
+    const since = rangeSince(state.rangeDays);
+    const filters = [
+      {
+        fieldFilter: {
+          field: { fieldPath: "modo" },
+          op: "EQUAL",
+          value: { stringValue: mode },
+        },
+      },
+    ];
+    if (since !== null) {
+      filters.push({
+        fieldFilter: {
+          field: { fieldPath: "t" },
+          op: "GREATER_THAN_OR_EQUAL",
+          value: { timestampValue: new Date(since).toISOString() },
+        },
+      });
+    }
+    const body = {
+      structuredAggregationQuery: {
+        structuredQuery: {
+          from: [{ collectionId: APP_RESPONSES_COLLECTION }],
+          where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
+        },
+        aggregations: [{ alias: "total", count: {} }],
+      },
+    };
+    const rows = await postFirestore(AGGREGATION_QUERY_URL, body);
+    if (!Array.isArray(rows)) {
+      throw new Error("Respuesta inesperada del servidor.");
+    }
+    const row = rows.find((item) => item && item.result) || rows[0];
+    const raw = row && row.result && row.result.aggregateFields
+      && row.result.aggregateFields.total
+      ? row.result.aggregateFields.total.integerValue
+      : "0";
+    const count = Number(raw);
+    return Number.isFinite(count) ? Math.max(0, count) : 0;
+  }
+
+  async function fetchAppModes() {
+    const entries = await Promise.all(
+      APP_MODES.map(async (mode) => [mode.key, await fetchModeCount(mode.key)])
+    );
+    return Object.fromEntries(entries);
+  }
+
+  async function fetchAppData() {
+    const [openData, modes] = await Promise.all([fetchAppOpens(), fetchAppModes()]);
+    return { ...openData, modes };
   }
 
   // ---------------------------------------------------------------------------
@@ -593,6 +765,219 @@
   }
 
   // ---------------------------------------------------------------------------
+  // App de escritorio: agregaciones y render
+  // ---------------------------------------------------------------------------
+
+  function buildAppDayBuckets(opens, days) {
+    const counts = new Map();
+    for (const open of opens) {
+      counts.set(open.d, (counts.get(open.d) || 0) + 1);
+    }
+    const keys = [...counts.keys()].sort();
+    const today = startOfLocalDay(new Date());
+    let start;
+    let end;
+    let truncated = false;
+
+    if (days > 0) {
+      start = new Date(today);
+      start.setDate(start.getDate() - (days - 1));
+      end = new Date(today);
+      if (keys.length) {
+        const minDate = parseLocalDateKey(keys[0]);
+        const maxDate = parseLocalDateKey(keys[keys.length - 1]);
+        if (minDate && minDate < start) start = minDate;
+        if (maxDate && maxDate > end) end = maxDate;
+      }
+    } else if (keys.length) {
+      const minDate = parseLocalDateKey(keys[0]);
+      const maxDate = parseLocalDateKey(keys[keys.length - 1]);
+      end = maxDate || new Date(today);
+      start = minDate || new Date(end);
+      const oldestAllowed = new Date(end);
+      oldestAllowed.setDate(oldestAllowed.getDate() - (MAX_DAY_BARS - 1));
+      if (start < oldestAllowed) {
+        start = oldestAllowed;
+        truncated = true;
+      }
+    } else {
+      start = new Date(today);
+      end = new Date(today);
+    }
+
+    const buckets = [];
+    const cursor = new Date(start);
+    let guard = 0;
+    while (cursor <= end && guard < 400) {
+      const key = dayKey(cursor.getTime());
+      const count = counts.get(key) || 0;
+      buckets.push({
+        key,
+        label: dayShortFmt.format(cursor),
+        title: `${dayLongFmt.format(cursor)}: ${fmt(count)} ${count === 1 ? "apertura" : "aperturas"}`,
+        count,
+      });
+      cursor.setDate(cursor.getDate() + 1);
+      guard += 1;
+    }
+    return { buckets, truncated };
+  }
+
+  function buildAppHourBuckets(opens) {
+    const counts = new Array(24).fill(0);
+    for (const open of opens) {
+      if (open.h !== null) counts[open.h] += 1;
+    }
+    return counts.map((count, hour) => {
+      const label = String(hour).padStart(2, "0");
+      return {
+        label,
+        count,
+        title: `${label}:00–${label}:59 · ${fmt(count)} ${count === 1 ? "apertura" : "aperturas"}`,
+      };
+    });
+  }
+
+  function renderModeRank(container, counts, total) {
+    container.textContent = "";
+    const max = Math.max(1, ...APP_MODES.map((mode) => counts[mode.key] || 0));
+    for (const mode of APP_MODES) {
+      const count = counts[mode.key] || 0;
+      const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+
+      const line = document.createElement("div");
+      line.className = "rank-row";
+      line.dataset.mode = mode.key;
+
+      const name = document.createElement("span");
+      name.className = "rank-name";
+      name.textContent = mode.label;
+      name.title = mode.description;
+
+      const bar = document.createElement("span");
+      bar.className = "rank-bar";
+      const fill = document.createElement("i");
+      if (count > 0) {
+        fill.style.width = `${Math.max(4, Math.round((count / max) * 100))}%`;
+      } else {
+        fill.style.width = "0%";
+      }
+      bar.appendChild(fill);
+
+      const value = document.createElement("span");
+      value.className = "rank-value";
+      value.textContent = `${fmt(count)} · ${percent} %`;
+      value.title = `${fmt(count)} de ${fmt(total)} respuestas`;
+
+      line.append(name, bar, value);
+      container.appendChild(line);
+    }
+  }
+
+  function renderAppAll() {
+    const opens = state.appOpens;
+    const modes = state.appModes || Object.fromEntries(APP_MODES.map((mode) => [mode.key, 0]));
+    const truncated = state.appTruncated;
+    const opensCount = opens.length;
+    const uniqueDevices = new Set(opens.map((open) => open.id).filter(Boolean));
+    const totalResponses = APP_MODES.reduce((sum, mode) => sum + (modes[mode.key] || 0), 0);
+    const rangeLabel = rangeLabels[state.rangeDays] || "en el periodo";
+
+    const devicesValue = $("kpiAppDevices");
+    const devicesHint = $("kpiAppDevicesHint");
+    if (!opensCount) {
+      devicesValue.textContent = "—";
+      devicesValue.title = "";
+      devicesHint.textContent = "sin aperturas en el periodo";
+    } else {
+      devicesValue.textContent = fmt(uniqueDevices.size);
+      devicesValue.title = "UUID aleatorio de instalación; no son personas verificadas.";
+      devicesHint.textContent = truncated ? "mínimo · datos parciales" : "UUID anónimo de instalación";
+    }
+
+    $("kpiAppOpens").textContent = opensCount ? fmt(opensCount) : "—";
+    $("kpiAppOpensHint").textContent = opensCount
+      ? (truncated ? `parcial: últimas ${fmt(APP_OPENS_LIMIT)}` : rangeLabel)
+      : "sin aperturas en el periodo";
+
+    const modeValue = $("kpiAppMode");
+    const modeHint = $("kpiAppModeHint");
+    if (!totalResponses) {
+      modeValue.textContent = "—";
+      modeValue.title = "";
+      modeHint.textContent = "sin respuestas en el periodo";
+    } else {
+      const maxMode = Math.max(...APP_MODES.map((mode) => modes[mode.key] || 0));
+      const leaders = APP_MODES.filter((mode) => (modes[mode.key] || 0) === maxMode);
+      const percent = Math.round((maxMode / totalResponses) * 100);
+      const fullLeaders = leaders.map((mode) => mode.label).join(", ");
+      if (leaders.length === 1) {
+        modeValue.textContent = leaders[0].shortLabel || leaders[0].label;
+        modeHint.textContent = `${percent} % · ${fmt(totalResponses)} ${totalResponses === 1 ? "respuesta" : "respuestas"}`;
+        modeValue.title = `${leaders[0].label}: ${fmt(maxMode)} de ${fmt(totalResponses)} respuestas`;
+      } else {
+        modeValue.textContent = "Empate";
+        modeHint.textContent = leaders.length <= 2
+          ? `${leaders.map((mode) => mode.shortLabel || mode.label).join(" y ")} · ${percent} % · ${fmt(totalResponses)} respuestas`
+          : `${leaders.length} modos · ${percent} % · ${fmt(totalResponses)} respuestas`;
+        modeValue.title = `Empate entre ${fullLeaders}: ${fmt(maxMode)} de ${fmt(totalResponses)} respuestas`;
+      }
+    }
+
+    const hours = buildAppHourBuckets(opens);
+    const hourCounts = hours.map((hour) => hour.count);
+    const maxHour = Math.max(0, ...hourCounts);
+    const peaks = hours.filter((hour) => maxHour > 0 && hour.count === maxHour).map((hour) => hour.label);
+    const peakValue = $("kpiAppPeak");
+    const peakHint = $("kpiAppPeakHint");
+    if (!opensCount || maxHour <= 0) {
+      peakValue.textContent = "—";
+      peakValue.title = "";
+      peakHint.textContent = opensCount ? "sin horas registradas" : "sin aperturas en el periodo";
+    } else if (peaks.length === 1) {
+      peakValue.textContent = `${peaks[0]}:00–${peaks[0]}:59`;
+      peakValue.title = `Horario pico: ${peaks[0]}:00–${peaks[0]}:59 (hora local de cada equipo)`;
+      peakHint.textContent = `${fmt(maxHour)} ${maxHour === 1 ? "apertura" : "aperturas"} · hora local`;
+    } else {
+      peakValue.textContent = `${peaks.length} horas`;
+      peakValue.title = `Horas pico: ${peaks.map((hour) => `${hour}:00–${hour}:59`).join(", ")} · ${fmt(maxHour)} aperturas cada una`;
+      peakHint.textContent = peaks.length <= 4
+        ? `${peaks.map((hour) => `${hour} h`).join(", ")} · ${fmt(maxHour)} c/u`
+        : `${peaks.length} horas empatadas · ${fmt(maxHour)} c/u`;
+    }
+
+    const dayData = buildAppDayBuckets(opens, state.rangeDays);
+    $("appDaysHint").textContent = dayData.truncated
+      ? `últimos ${MAX_DAY_BARS} días con datos (el total sigue en los totales)`
+      : rangeLabel;
+    renderBars($("chartAppDays"), dayData.buckets, {
+      dense: dayData.buckets.length > 16,
+      emptyText: "Sin aperturas en este periodo.",
+    });
+
+    renderBars($("chartAppHours"), hours, {
+      peak: true,
+      emptyText: "Sin aperturas en este periodo.",
+    });
+
+    $("appModesHint").textContent = totalResponses
+      ? `${fmt(totalResponses)} ${totalResponses === 1 ? "respuesta" : "respuestas"}`
+      : "Sin respuestas en este periodo";
+    renderModeRank($("listAppModes"), modes, totalResponses);
+    $("appModesNote").textContent = totalResponses
+      ? "Los cuatro modos efectivos se muestran por separado; Resumen y Sin contexto no se suman dentro de Documental."
+      : "Todavía no hay respuestas registradas en este periodo.";
+
+    const versionRows = countBy(opens, (open) => (open.ver ? `v${open.ver}` : "—"));
+    renderRank(
+      $("listAppVersions"),
+      versionRows,
+      opensCount,
+      "Sin aperturas en este periodo."
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Vistas y eventos
   // ---------------------------------------------------------------------------
 
@@ -600,6 +985,31 @@
     const error = $("loginError");
     error.textContent = message || "";
     error.hidden = !message;
+  }
+
+  const tabTitles = {
+    landing: "Actividad de la landing",
+    app: "Uso de la app de escritorio",
+  };
+
+  function updatePanelChrome() {
+    $("panelTitle").textContent = tabTitles[state.activeTab] || tabTitles.landing;
+    $("sessionInfo").textContent = state.session
+      ? `Sesión de ${state.session.email} · datos anónimos de ${state.activeTab === "app" ? "la app de escritorio" : "la landing"}`
+      : "";
+  }
+
+  function applyTabVisibility() {
+    const landing = state.activeTab === "landing";
+    $("landingPanel").hidden = !landing;
+    $("appPanel").hidden = landing;
+    const tabLanding = $("tabLanding");
+    const tabApp = $("tabApp");
+    tabLanding.classList.toggle("is-active", landing);
+    tabApp.classList.toggle("is-active", !landing);
+    tabLanding.setAttribute("aria-selected", String(landing));
+    tabApp.setAttribute("aria-selected", String(!landing));
+    $("statusLine").textContent = state.status[state.activeTab] || "";
   }
 
   function showLogin() {
@@ -612,43 +1022,85 @@
     $("loginView").hidden = true;
     $("appView").hidden = false;
     showLoginError("");
-    $("sessionInfo").textContent = state.session
-      ? `Sesión de ${state.session.email} · datos anónimos de la landing`
-      : "";
+    state.activeTab = "landing";
+    updatePanelChrome();
+    applyTabVisibility();
+    renderAll();
+    renderAppAll();
   }
 
   function setBusy(busy) {
     $("refreshBtn").disabled = busy;
     $("rangeSelect").disabled = busy;
+    $("tabLanding").disabled = busy;
+    $("tabApp").disabled = busy;
     $("refreshBtn").textContent = busy ? "Cargando…" : "Actualizar";
   }
 
-  async function refreshDashboard() {
+  function switchTab(tab) {
     if (state.loading) return;
+    const next = tab === "app" ? "app" : "landing";
+    if (next !== state.activeTab) {
+      state.activeTab = next;
+      updatePanelChrome();
+      applyTabVisibility();
+    }
+    if (state.loaded[next] !== state.rangeDays) {
+      refreshActivePanel();
+    }
+  }
+
+  async function refreshActivePanel() {
+    if (state.loading) return;
+    const tab = state.activeTab;
     state.loading = true;
     setBusy(true);
-    $("statusLine").textContent = "Cargando…";
+    state.status[tab] = "Cargando…";
+    $("statusLine").textContent = state.status[tab];
     try {
-      const events = await fetchEvents();
-      state.events = events;
-      renderAll();
       const now = new Date();
-      let status = `Actualizado a las ${timeFmt.format(now)} · ${fmt(events.length)} evento${events.length === 1 ? "" : "s"} en el periodo`;
-      if (events.length >= QUERY_LIMIT) {
-        status += ` (se muestran los últimos ${fmt(QUERY_LIMIT)}; acota el periodo para ver el detalle completo)`;
+      if (tab === "landing") {
+        const events = await fetchEvents();
+        state.events = events;
+        renderAll();
+        state.loaded.landing = state.rangeDays;
+        let status = `Actualizado a las ${timeFmt.format(now)} · ${fmt(events.length)} evento${events.length === 1 ? "" : "s"} en el periodo`;
+        if (events.length >= QUERY_LIMIT) {
+          status += ` (se muestran los últimos ${fmt(QUERY_LIMIT)}; acota el periodo para ver el detalle completo)`;
+        }
+        state.status.landing = status;
+      } else {
+        const data = await fetchAppData();
+        state.appOpens = data.opens;
+        state.appModes = data.modes;
+        state.appTruncated = data.truncated;
+        renderAppAll();
+        state.loaded.app = state.rangeDays;
+        const opensCount = data.opens.length;
+        const responsesCount = APP_MODES.reduce(
+          (sum, mode) => sum + (data.modes[mode.key] || 0),
+          0
+        );
+        let status = `Actualizado a las ${timeFmt.format(now)} · ${fmt(opensCount)} apertura${opensCount === 1 ? "" : "s"} · ${fmt(responsesCount)} respuesta${responsesCount === 1 ? "" : "s"}`;
+        if (data.truncated) {
+          status += ` (se muestran las últimas ${fmt(APP_OPENS_LIMIT)} aperturas; equipos distintos es un mínimo)`;
+        }
+        state.status.app = status;
       }
-      $("statusLine").textContent = status;
     } catch (error) {
       if (error instanceof AuthError) {
         clearSession();
         showLogin();
         showLoginError("La sesión caducó. Vuelve a entrar.");
-      } else {
-        $("statusLine").textContent = error.message || "No se pudieron cargar los datos.";
+        return;
       }
+      state.status[tab] = error.message || "No se pudieron cargar los datos.";
     } finally {
       state.loading = false;
       setBusy(false);
+      if (!$("appView").hidden) {
+        $("statusLine").textContent = state.status[state.activeTab] || "";
+      }
     }
   }
 
@@ -669,7 +1121,7 @@
         await signIn(email, password);
         $("loginPassword").value = "";
         showApp();
-        await refreshDashboard();
+        await refreshActivePanel();
       } catch (error) {
         showLoginError(error.message || "No se pudo iniciar sesión.");
       } finally {
@@ -686,14 +1138,17 @@
     });
 
     $("refreshBtn").addEventListener("click", () => {
-      refreshDashboard();
+      refreshActivePanel();
     });
 
     $("rangeSelect").addEventListener("change", () => {
       const value = Number($("rangeSelect").value);
       state.rangeDays = Number.isFinite(value) ? value : 7;
-      refreshDashboard();
+      refreshActivePanel();
     });
+
+    $("tabLanding").addEventListener("click", () => switchTab("landing"));
+    $("tabApp").addEventListener("click", () => switchTab("app"));
   }
 
   function init() {
@@ -702,7 +1157,7 @@
     if (session) {
       state.session = session;
       showApp();
-      refreshDashboard();
+      refreshActivePanel();
     } else {
       showLogin();
     }
