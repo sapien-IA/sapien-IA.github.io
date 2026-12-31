@@ -71,6 +71,5 @@ El hash **SHA-256** del instalador está publicado en la landing y en las notas 
 
 ## Feedback y contacto
 
-- **Issues / Discussions:** abrí un issue en este repositorio con el error, tu versión de Windows y qué paso falló.
 - **Instagram:** @gaspar-ctd
 Si algo falla, escribime y lo arreglo.
